@@ -66,23 +66,9 @@ matrix-vector queries, relative error approximation, structured matrices, query 
 
 ## Files
 
-- `main.pdf`, `supplement.pdf`
-- `main.tex`, `supplement.tex`
-- `references.bib`
-- `aistats2027.sty`, `fancyhdr.sty`
-- `main.pdf.ots`, `README_old_2026-08-19.md.ots` OpenTimestamps priority proofs
-
-`supplement.pdf` is the current version and the one to read. `supplement_old_2026-08-19.pdf`
-is the file as first published on 2026-08-10, kept only so that its OpenTimestamps
-proof stays independently verifiable:
-
-```
-ots verify supplement_old_2026-08-19.pdf.ots
-```
-
-The two differ in one constant in the statement of the fixed-sparsity Wishart lower
-bound quoted from Amsel et al., where the slack in the dimension range is `u` rather
-than `1`. Every result is unchanged, since only the order `u/eps` is ever used.
-
-`README_old_2026-08-19.md` is likewise the README as first published, kept for the
-same reason.
+- `main_old_2026-07-30.pdf`, the paper as first published, with its OpenTimestamps proof `main_old_2026-07-30.pdf.ots`.
+- `main.pdf`, the current version.
+- `supplement_old_2026-07-30.pdf`, the supplement as first published, with its OpenTimestamps proof `supplement_old_2026-07-30.pdf.ots`.
+- `supplement.pdf`, the current version.
+- source: `aistats2027.sty`, `main.tex`, `references.bib`, `supplement.tex`.
+- also: `main.bbl`, `profile_experiment.pdf`, `supplement.bbl`.
