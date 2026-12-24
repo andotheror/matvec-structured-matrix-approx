@@ -38,6 +38,46 @@
 
 \appendix
 
+\section{Unequal budgets for the two directions}
+\label{sec:asym}
+
+Let $a$ count products $Ax$ and $b$ count products $A^\top y$. By transposition suppose $a\ge b$. We give the details of the directional theorem in the main text. The target is a factor $1+\epsilon$ in Frobenius norm at success probability $0.9$. Put
+\[
+ F(a,b)=a\max\{b,a/q\}.
+\]
+We show sufficiency for $F(a,b)\ge Cq/\epsilon$ and necessity of $F(a,b)\ge cq/\epsilon$ for universal constants $C,c>0$ in the worst case over ambient sizes and families.
+
+\paragraph{Single-direction simulation.}
+Suppose the current orthonormal basis consists of $B_1,\ldots,B_d$. Select the leading $h=\min(n,\lceil 1/\sqrt\eta\rceil)$ left eigenvectors $u$ of $\sum_i B_iB_i^\top$, where $\eta$ is the current tolerance. A transpose response would give $u^\top A'$ for the current residual target $A'$. The least-squares normal equations only need its inner products with $u^\top B_i$. These scalars equal $u^\top A'(B_i^\top u)$. Thus $dh$ forward queries suffice for the entire exact part, even if the rows themselves cannot be recovered. The Gram matrix is known and the constant term is immaterial. The random part still uses forward queries, projecting the returned vectors off the leading eigenspace. If $h=n$ this already gives exact projection.
+
+\paragraph{Budget allocation.}
+Choose $1\le x\le\sqrt q$. At stage $j$ of the universal recursion in the main text let $\eta=\epsilon 2^{-j}$ and let $d$ be the unresolved dimension. If $x<\sqrt d$, take
+\[
+ s=\min\{n,\lceil \sqrt{d/\eta}/x\rceil\},
+ \qquad k=\lceil4096x\sqrt{d/\eta}\rceil .
+\]
+Use $s$ transpose products and $k$ forward products. Otherwise use the single-direction simulation with $k=\lceil4096d/\sqrt\eta\rceil$ random columns. In either case the remaining leverage $\lambda$ satisfies $2\lambda/k\le \eta/2048$ by the trace bound. All queries depend only on the basis and the random seeds. The dimension test, the fitted-space error and the conditional residual-growth estimates in the universal proof therefore hold without change.
+
+Since $d\le q4^{-j}$ and $d\le x\sqrt d$ in the simulation branch, the total cost is $O(x\sqrt{q/\epsilon})$ forward and $O(\sqrt{q/\epsilon}/x)$ transpose products, with zero transpose products when $x=\sqrt q$. Indeed each stage is bounded by a constant times the corresponding budget times $2^{-j/2}$, including rounding. Use $x=\sqrt q$ if $b\le a/q$ and $x=\sqrt{a/b}$ otherwise. This proves sufficiency.
+
+\paragraph{Rectangular lower bound.}
+If $b=0$ and $a<q$, take the full space of one-row matrices of length $q$. Exact recovery is necessary and a standard Gaussian row retains a nondegenerate conditional Gaussian component. In all other cases $a\ge1$ and $u=\max\{b,a/q\}\ge1$. Let $N,M$ be the smallest powers of two at least $32a,32u$, respectively. Then $M\le N$, $N/M\le 2q$ and $MN\le4096 F(a,b)$. Take a standard Gaussian $M$ by $N$ target.
+
+If $MN<q$, use the whole rectangle and pad the family with disjoint coordinates to dimension $q$. The padding is zero in the target. The unobserved rectangle has positive dimension even for adaptive queries, so exact recovery fails. Otherwise partition the columns into $r=N/M$ blocks of width $M$. In each block use the scaled signed shifts of the main lower bound with side $M$, extended by zero elsewhere. Distribute $q$ distinct basis elements as evenly as possible across the blocks. The capacity is $rM^2=MN$. Every basis matrix has left partial trace $I_M/M$, and its right partial trace is the projector onto its block divided by $M$. Thus
+\[
+ \sum_i B_i B_i^\top=(q/M)I_M,
+ \qquad
+ \Big\|\sum_i B_i^\top B_i\Big\|_{\op}
+ \le \frac{\lceil q/r\rceil}{M}\le\frac{3q}{N}.
+\]
+
+As in the main lower bound, condition on the algorithm seed and transcript. Write $U,V$ for the projectors onto the transpose and forward query spans. The total posterior variance of the optimal coefficients is
+\[
+ \sum_i\|(I-U)B_i(I-V)\|_F^2
+ \ge q-bq/M-3aq/N\ge 7q/8.
+\]
+This argument only needs the average variance across the basis. The same Gaussian fourth-moment bound gives probability at least $0.27$ of squared coefficient error at least $7q/80$. With probability at least $5/6$ the target has squared norm at most $6MN$, so success on this event requires squared error at most $18\epsilon MN$. If $F(a,b)<10^{-6}q/\epsilon$, this is strictly below $7q/80$. Failure thus has probability greater than $0.1$ on average, proving necessity.
+
 \section{Partial-Trace Covariance}
 \label{app:covariance}
 

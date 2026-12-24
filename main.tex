@@ -46,7 +46,7 @@ $\cL$ in about $\sqrt q$ queries, but incurs factor three and additive error
 proportional to $\|A\|_F$. Whether sublinear query complexity can give pure
 $(1+\epsilon)$ relative error was left open.
 
-We determine the exact worst-case order $\Theta(\sqrt{q/\epsilon})$ for every $q\ge1$ and $0<\epsilon<1$. The upper bound is nonadaptive and polynomial time. It measures high-leverage rows exactly, then uses a Gaussian sketch to fit only the well-conditioned parameter directions. The remaining dimension drops geometrically. Orthogonality in both metrics prevents large unresolved coefficients from corrupting the fit, so the recursion incurs no logarithmic loss or additive error. For the matching adaptive lower bound we construct a family of scaled orthogonal matrices whose coefficients retain substantial conditional variance after any short transcript. We also give basis-invariant spectral profiles that can be smaller for particular families. We show that
+We determine the exact worst-case order $\Theta(\sqrt{q/\epsilon})$ for every $q\ge1$ and $0<\epsilon<1$. The upper bound is nonadaptive and polynomial time. It measures high-leverage rows exactly, then uses a Gaussian sketch to fit only the well-conditioned parameter directions. The remaining dimension drops geometrically. Orthogonality in both metrics prevents large unresolved coefficients from corrupting the fit, so the recursion incurs no logarithmic loss or additive error. For the matching adaptive lower bound we construct a family of scaled orthogonal matrices whose coefficients retain substantial conditional variance after any short transcript. With forward products alone the sharp cost becomes $\Theta(q/\sqrt\epsilon)$. We characterize every intermediate split between forward and transpose queries. We also give basis-invariant spectral profiles that can be smaller for particular families. We show that
 the transformed profile gives pure relative reducible prediction risk under known
 input and output covariances. For structured positive-definite precisions, it
 further controls Gaussian KL error and preconditioned condition number.
@@ -172,21 +172,17 @@ This paper & $\sqrt{q/\epsilon}$ & $(1+\epsilon)\OPT$ \\
 \end{tabular}
 \end{table}
 
-\section{Why a Spectral Split Is Necessary}
+\section{An obstruction to global sketch orientation}
 \label{sec:obstruction}
 
-It is tempting to fit $\cL$ using only a right Gaussian sketch, or only a
-left sketch, then choose whichever orientation has smaller aggregate
-variance. This cannot prove a square-root theorem. For an orthonormal basis,
-define the two offset leverages of a residual $R\perp\cL$ by
+A natural strategy is to fit $\cL$ with a right Gaussian sketch or a left Gaussian sketch, choosing the smaller aggregate variance bound. For an orthonormal basis define the offset leverages of $R\perp\cL$ by
 \begin{equation}
  V_R(R)=\sum_i\|R^\top B_i\|_F^2,
  \qquad
  V_L(R)=\sum_i\|RB_i^\top\|_F^2.
  \label{eq:offset-leverages}
 \end{equation}
-A one-sided Gaussian normal equation has total offset variance proportional
-to the corresponding quantity. One might hope that
+For one right Gaussian column the total offset variance is $V_R+\sum_i\operatorname{tr}((R^\top B_i)^2)$ by the Gaussian fourth moment identity. It is at most $2V_R$, with equality to $V_R$ for rank-one residuals since each trace correction then equals $\langle R,B_i\rangle_F^2=0$. The left calculation is symmetric. One might hope that
 $\min\{V_R,V_L\}=O(\sqrt q\|R\|_F^2)$, or that their product is at most
 $q\|R\|_F^4$. Both statements are false.
 
@@ -353,6 +349,16 @@ For any $q\ge1$ and $0<\epsilon<1$, a nonadaptive polynomial-time algorithm achi
 two-sided queries. One may use the cheaper of this bound and the profiles in Theorem~\ref{thm:profile}.
 \end{theorem}
 
+\paragraph{Recursive algorithm at a glance.}
+Initialize the accumulated fit to zero. At stage $j$ use tolerance $\epsilon 2^{-j}$ and the sketch sizes below.
+\begin{enumerate}
+\item Build the exact projector and Gaussian sketch for the unresolved family. Compute the sketched Gram matrix $H$ without using the target.
+\item Split at eigenvalue $1/2$. Abort if the low subspace has more than a quarter of the current dimension.
+\item Solve the sketched normal equations on the high subspace using the target minus the accumulated fit. Add this solution to the fit.
+\item Continue in the low subspace, returning the accumulated fit when none remains. If the exact projector spans all rows, finish by exact projection.
+\end{enumerate}
+Only step 3 and the final projection need responses. Thus one can generate the entire query schedule before seeing any product.
+
 \begin{proof}
 Rather than make the sketched Hessian invertible everywhere, we only require it to resolve a constant fraction of the remaining dimensions. Crucially, its well-conditioned and poorly conditioned spectral subspaces are orthogonal both in the true metric and in the sketch. Thus even an arbitrarily large unresolved coefficient cannot contaminate the current fit.
 
@@ -376,6 +382,16 @@ Retain as unresolved the eigenspace of $H$ with eigenvalues below $1/2$. Abort i
 
 After subtraction the squared optimal residual increases by precisely the squared coefficient error on the fitted space, by orthogonality. For analysis freeze this squared residual on abort or completion. Its conditional expected value grows by a factor at most $1+\eta/512$. Since $\sum_j\epsilon 2^{-j}=2\epsilon$, the expected increase from $\OPT^2$ is at most $(e^{\epsilon/256}-1)\OPT^2\le\epsilon\OPT^2/128$. Markov's inequality and the summed abort probabilities give the claim, with zero error on nonaborted paths when $\OPT=0$. Finally $d\le q4^{-j}$ makes the query costs summable with ratio $1/\sqrt2$ in the upper bound, including rounding since $d/\eta\ge1$ at any active stage.
 \end{proof}
+
+\begin{theorem}[Directional tradeoff]
+Let $a\ge b$ be the two query budgets, in either order. For all linear families, \eqref{eq:goal} at success probability $0.9$ is achievable by a polynomial-time nonadaptive algorithm if
+\[
+ a\max\{b,a/q\}\ge Cq/\epsilon .
+\]
+Conversely the same condition with a smaller universal constant is necessary in the worst case even for adaptive algorithms.
+\end{theorem}
+
+The transition is at $b=a/q$. Below it one can dispense with the less available direction entirely, up to constants. To simulate a transpose query at $u$, it suffices to compute $u^\top A B_i^\top u$ for each remaining basis matrix using forward products. The supplement gives the schedule and a rectangular lower bound. This differs from one-sided estimation with prescribed row subspaces \citep{gallmeier}, where rows can be fitted separately.
 
 \section{Statistical Consequences and Concrete Profiles}
 \label{sec:statistics}

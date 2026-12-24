@@ -53,6 +53,12 @@ Epperly, E.~N. and Webber, R.~J. (2026).
   approximation.
 \newblock {\em arXiv preprint arXiv:2605.19096}.
 
+\bibitem[Gallmeier and Otto, 2026]{gallmeier}
+Gallmeier, E. and Otto, S.~E. (2026).
+\newblock Efficient approximation of structured linear operators using
+  randomized one-sided queries.
+\newblock {\em arXiv preprint arXiv:2610.07513}.
+
 \bibitem[Halikias et~al., 2026]{halikias2026transpose}
 Halikias, D., Hochstenbach, M.~E., and Townsend, A. (2026).
 \newblock Transpose-free linear algebra.
