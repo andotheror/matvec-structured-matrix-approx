@@ -26,8 +26,8 @@
 \newcommand{\cL}{\mathcal L}
 \newcommand{\OPT}{\mathrm{OPT}}
 
+\ifdefined\hypersetup\hypersetup{pdfauthor={},pdfsubject={Preprint}}\fi
 \begin{document}
-\runningauthor{}
 
 \onecolumn
 \aistatstitle{Supplement: Pure Relative Structured Matrix Learning with Square-Root Matvecs}
@@ -41,7 +41,7 @@
 \section{Partial-Trace Covariance}
 \label{app:covariance}
 
-This section proves the concentration lemma used in the main paper. We state
+This section proves the concentration lemma for the alternative single-batch fit. We state
 a slightly more general accuracy form.
 
 \begin{lemma}[Partial-trace Gaussian covariance]
@@ -271,7 +271,7 @@ $\gamma\in(0,1)$, if
  \right],
  \label{eq:app-upper-k}
 \end{equation}
-then the estimator in the main paper satisfies
+then the single-batch estimator satisfies
 \begin{equation}
  \|\widehat B-B_\star\|_F^2\le\gamma\OPT^2
  \label{eq:parameter-target}
@@ -336,8 +336,7 @@ $1-1/100-1/25=19/20$.
 \end{proof}
 
 If $\lambda=0$, then $QB_i=0$ for all $i$. The exact part of the objective
-has Hessian $I$ and recovers $B_\star$ without random queries. The profile in
-the main paper follows by taking $\gamma=2\epsilon$ in
+has Hessian $I$ and recovers $B_\star$ without random queries. This gives a single-batch profile with a squared logarithm, whereas the fixed-projector method in the main paper achieves a single logarithm by using fresh batches for correction. The single-batch relative guarantee follows by taking $\gamma=\epsilon$ in
 Theorem~\ref{thm:app-upper} and applying
 \[
  \|A-\widehat B\|_F^2
@@ -422,8 +421,7 @@ a randomized algorithm with positive worst-case success.
 
 \subsection{One-parameter accuracy bound}
 
-We give the deferred-decisions argument and constants for the one-parameter
-proposition in the main paper. Write
+We give the deferred-decisions argument and constants for a complementary one-parameter lower bound. Write
 $G\sim\operatorname{GOE}_d$ when the diagonal entries of $G$ are independent
 $N(0,2)$ variables and its entries strictly above the diagonal are
 independent $N(0,1)$ variables, with symmetry below the diagonal.
@@ -540,6 +538,8 @@ row and column, any possibly randomized adaptive algorithm using fewer than
 $c_1u/\epsilon$ matvec queries has probability at most $1/25$ of returning a
 $(1+\epsilon)$ fixed-mask approximation.
 \end{proposition}
+
+For clarity, apply the integral case of that proof at $\epsilon'=b_2/\lfloor b_2/\epsilon\rfloor$ in the source notation. For small enough $\epsilon$ this lies between $\epsilon$ and $2\epsilon$, and $d=u\lfloor b_2/\epsilon\rfloor$. Reducing the query constant by a factor of two suffices, since success at accuracy $\epsilon$ implies success at $\epsilon'$.
 
 The source theorem is stated for forward queries. Its hard matrix is
 symmetric, so allowing transpose queries does not enlarge the transcript.
